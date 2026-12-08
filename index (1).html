@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#650f08"><title>J’y serai — 50ème Anniversaire EPP Ouessè-Savalou</title>
+<style>
+:root{--wine:#650f08;--wine2:#a71908;--gold:#f6bd25;--gold2:#ffe28a;--cream:#fff6df;--ink:#35100b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--cream);font-family:Arial,Helvetica,sans-serif;background:radial-gradient(ellipse at 50% -20%,#a9230d 0,#681006 48%,#300804 100%)}
+main{width:min(1120px,94vw);margin:0 auto;padding:34px 0 48px}.brand{text-align:center;margin-bottom:24px}.eyebrow{color:var(--gold);font-size:.76rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase}.brand h1{font-family:Georgia,serif;font-style:italic;font-size:clamp(1.8rem,4vw,3rem);margin:8px 0 5px;color:#fff1c5;text-shadow:0 3px 0 #7b210b,0 7px 16px #180300}.brand p{margin:0;color:#f4c85a;font-size:.95rem}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.8fr);gap:26px;align-items:start}.preview-card,.control-card{border:1px solid #d99a35;border-radius:18px;background:linear-gradient(145deg,rgba(111,18,8,.94),rgba(48,7,4,.97));box-shadow:0 18px 45px #1c0302a8,inset 0 1px 0 #ffe08a35}.preview-card{padding:14px}.preview-wrap{position:relative;width:100%;aspect-ratio:2/1;overflow:hidden;background:#2b0805;border-radius:10px;touch-action:none;cursor:grab}.preview-wrap.dragging{cursor:grabbing}.preview-wrap canvas{display:block;width:100%;height:100%;object-fit:contain}.hint{text-align:center;color:#f4cf73;font-size:.8rem;margin:12px 4px 2px}.control-card{padding:22px}.control-card h2{font:italic 700 1.5rem Georgia,serif;color:var(--gold2);margin:0 0 18px}.field{margin:0 0 19px}.field label{display:block;font-size:.9rem;font-weight:700;margin-bottom:9px;color:#fff0c7}.upload{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;border:1px dashed #f4c34e;border-radius:12px;background:#8d1a0d;color:#fff4d1;font-weight:800;cursor:pointer}.upload:hover{background:#a92310}.upload input{display:none}.range-row{display:flex;align-items:center;gap:12px}.range-row input{width:100%;accent-color:var(--gold)}.value{min-width:48px;text-align:right;color:var(--gold2);font-variant-numeric:tabular-nums}.buttons{display:grid;gap:10px;margin-top:24px}.btn{border:0;border-radius:12px;padding:14px 16px;font-weight:900;font-size:.95rem;cursor:pointer;transition:.15s}.btn:active{transform:translateY(1px)}.primary{background:linear-gradient(180deg,#ffe28a,#e9a91c);color:#4b1008;box-shadow:0 4px 0 #9b4a0a}.secondary{background:#4b0b06;color:#ffe7a4;border:1px solid #bd7622}.btn:disabled{opacity:.45;cursor:not-allowed}.note{font-size:.78rem;line-height:1.55;color:#e7cda0;margin:17px 0 0}.footer{text-align:center;color:#d6a94d;font-size:.75rem;margin-top:25px}
+@media(max-width:780px){main{padding-top:22px}.layout{grid-template-columns:1fr;gap:16px}.control-card{padding:19px}.preview-card{padding:8px}.hint{font-size:.73rem}.brand{margin-bottom:18px}}
+</style></head>
+<body><main>
+<header class="brand"><div class="eyebrow">EPP Ouessè-Savalou · 18 &amp; 19 décembre 2026</div><h1>Mon badge de présence</h1><p>50ème Anniversaire — J’y serai !</p></header>
+<section class="layout">
+<div class="preview-card"><div class="preview-wrap" id="preview"><canvas id="canvas" width="1500" height="750" aria-label="Aperçu de votre badge"></canvas></div><p class="hint">Faites glisser votre photo dans le cercle pour ajuster son cadrage.</p></div>
+<aside class="control-card"><h2>Personnalisez votre badge</h2>
+<div class="field"><label for="photo">1. Choisissez votre photo</label><label class="upload" for="photo">＋ Importer une photo<input id="photo" type="file" accept="image/*"></label></div>
+<div class="field"><label for="zoom">2. Ajustez le zoom</label><div class="range-row"><input id="zoom" type="range" min="1" max="3.5" step="0.01" value="1"><output class="value" id="zoomValue">1,00×</output></div></div>
+<div class="buttons"><button class="btn secondary" id="reset" type="button" disabled>Recentrer la photo</button><button class="btn primary" id="download" type="button" disabled>Télécharger mon badge PNG</button></div>
+<p class="note">Votre photo reste sur votre appareil : aucune image n’est envoyée sur un serveur. Le téléchargement conserve le format et la qualité du cadre original.</p>
+</aside></section><footer class="footer">Un souvenir à partager · 50ème Anniversaire de l’EPP Ouessè-Savalou</footer>
+</main>
+<script>
+(()=>{
+const W=3000,H=1500,CX=2272,CY=700,R=632;
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+const preview=document.getElementById('preview'),file=document.getElementById('photo'),zoom=document.getElementById('zoom'),zoomValue=document.getElementById('zoomValue'),download=document.getElementById('download'),reset=document.getElementById('reset');
+const frame=new Image();frame.src='frame.png';let photo=null,scale=1,offsetX=0,offsetY=0,drag=null;
+function draw(target,full=false){const c=target, g=c.getContext('2d'),sx=c.width/W,sy=c.height/H;g.clearRect(0,0,c.width,c.height);
+ if(photo){g.save();g.scale(sx,sy);g.beginPath();g.arc(CX,CY,R,0,Math.PI*2);g.clip();const base=Math.max((R*2)/photo.width,(R*2)/photo.height);const s=base*scale,pw=photo.width*s,ph=photo.height*s;const x=CX+offsetX-pw/2,y=CY+offsetY-ph/2;g.drawImage(photo,x,y,pw,ph);g.restore();}
+ if(frame.complete&&frame.naturalWidth)g.drawImage(frame,0,0,c.width,c.height);
+}
+function render(){draw(canvas);zoomValue.value=Number(scale).toFixed(2).replace('.',',')+'×';}
+function fit(){if(!photo)return;scale=1;offsetX=0;offsetY=0;zoom.value=1;render();}
+frame.onload=render;frame.onerror=()=>{alert('Le fichier frame.png est introuvable. Vérifiez qu’il se trouve à côté de index.html dans le dépôt.');};
+file.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('Veuillez choisir une image.');return;}const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{photo=img;URL.revokeObjectURL(url);download.disabled=false;reset.disabled=false;fit();};img.onerror=()=>{URL.revokeObjectURL(url);alert('Impossible de lire cette image.');};img.src=url;});
+zoom.addEventListener('input',()=>{scale=Number(zoom.value);render();});
+reset.addEventListener('click',fit);
+function point(e){const r=preview.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
+preview.addEventListener('pointerdown',e=>{if(!photo)return;drag=point(e);preview.classList.add('dragging');preview.setPointerCapture(e.pointerId);});
+preview.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e);offsetX+=p.x-drag.x;offsetY+=p.y-drag.y;drag=p;render();});
+function end(){drag=null;preview.classList.remove('dragging');}preview.addEventListener('pointerup',end);preview.addEventListener('pointercancel',end);
+download.addEventListener('click',()=>{if(!photo)return;const out=document.createElement('canvas');out.width=W;out.height=H;draw(out,true);out.toBlob(blob=>{if(!blob){alert('Le téléchargement a échoué.');return;}const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='badge-j-y-serai-50eme-anniversaire-epp-ouesse.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);},'image/png');});
+render();
+})();
+</script></body></html>
