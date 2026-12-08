@@ -42,38 +42,80 @@ function draw(target,full=false){const c=target, g=c.getContext('2d'),sx=c.width
 function render(){draw(canvas);zoomValue.value=Number(scale).toFixed(2).replace('.',',')+'×';}
 function fit(){if(!photo)return;scale=1;offsetX=0;offsetY=0;zoom.value=1;render();}
 frame.onload=render;frame.onerror=()=>{alert('Le fichier frame.png est introuvable. Vérifiez qu’il se trouve à côté de index.html dans le dépôt.');};
-file.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('Veuillez choisir une image.');return;}const url=URL.createObjectURL(f),img=new Image();img.onload=()=>
-photo=img;
-URL.revokeObjectURL(url);
-download.disabled=false;
-reset.disabled=false;
-fit();
+file.addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
 
-if(typeof gtag === 'function'){
-  gtag('event', 'photo_selected', {
-    event_category: 'badge',
-    event_label: 'EPP Ouessè-Savalou'
-  });
-}
-img.onerror=()=>{URL.revokeObjectURL(url);alert('Impossible de lire cette image.');};img.src=url;});
+  if (!f.type.startsWith('image/')) {
+    alert('Veuillez choisir une image.');
+    file.value = '';
+    return;
+  }
+
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+
+  img.onload = () => {
+    photo = img;
+    URL.revokeObjectURL(url);
+    download.disabled = false;
+    reset.disabled = false;
+    fit();
+
+    if (typeof gtag === 'function') {
+      gtag('event', 'photo_selected', {
+        event_category: 'badge',
+        event_label: 'EPP Ouessè-Savalou'
+      });
+    }
+  };
+
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    alert('Impossible de lire cette image. Essayez une autre photo au format JPG ou PNG.');
+    file.value = '';
+  };
+
+  img.src = url;
+});
 zoom.addEventListener('input',()=>{scale=Number(zoom.value);render();});
 reset.addEventListener('click',fit);
 function point(e){const r=preview.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
 preview.addEventListener('pointerdown',e=>{if(!photo)return;drag=point(e);preview.classList.add('dragging');preview.setPointerCapture(e.pointerId);});
 preview.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e);offsetX+=p.x-drag.x;offsetY+=p.y-drag.y;drag=p;render();});
 function end(){drag=null;preview.classList.remove('dragging');}preview.addEventListener('pointerup',end);preview.addEventListener('pointercancel',end);
-download.addEventListener('click',()=>{if(!photo)return;const out=document.createElement('canvas');out.width=W;out.height=H;draw(out,true);out.toBlob(blob=>{if(!blob){alert('Le téléchargement a échoué.');return;}const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='badge-j-y-serai-50eme-anniversaire-epp-ouesse.png';document.body.appendChild(a);
-a.click();
-a.remove();
+download.addEventListener('click', () => {
+  if (!photo) return;
 
-if(typeof gtag === 'function'){
-  gtag('event', 'badge_download', {
-    event_category: 'badge',
-    event_label: 'EPP Ouessè-Savalou'
-  });
-}
+  const out = document.createElement('canvas');
+  out.width = W;
+  out.height = H;
+  draw(out, true);
 
-setTimeout(()=>URL.revokeObjectURL(url),1500);},'image/png');});
+  out.toBlob(blob => {
+    if (!blob) {
+      alert('Le téléchargement a échoué.');
+      return;
+    }
+
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = 'badge-j-y-serai-50eme-anniversaire-epp-ouesse.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    if (typeof gtag === 'function') {
+      gtag('event', 'badge_download', {
+        event_category: 'badge',
+        event_label: 'EPP Ouessè-Savalou'
+      });
+    }
+
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }, 'image/png');
+});
 render();
 })();
 </script></body></html>
